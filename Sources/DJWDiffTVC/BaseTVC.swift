@@ -15,11 +15,12 @@ import DJWUIBuilder
 // MARK: - Diff Cell + Section common data protocol
 public protocol DiffableCellOrSectionP {
     var diffableData:DiffableDataP?{get set}
+    var reuseID:String {get}
 }
 
 // MARK: - Diff Cell
 open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
-    
+    open var reuseID: String {return "BaseCell"}
     open var diffableData:DiffableDataP?
     
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -41,6 +42,7 @@ open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
 // MARK: - Diff section
 open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
     
+    open var reuseID: String {return "BaseHeader"}
     open var diffableData: DiffableDataP?
     
  
@@ -58,6 +60,14 @@ public class BaseTVC: UITableViewController {
     
 
     public var sections:[DiffableDataP] = []
+    
+    public func update(sections:[DiffableDataP]){
+        
+        ///let changes = diff(old: self.sections, new: sections)
+        
+        
+    }
+    
     
     override public init(style: UITableView.Style) {
         super.init(style: style)
@@ -99,18 +109,18 @@ public class BaseTVC: UITableViewController {
     public override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return item(in: indexPath)?.height ?? 44
     }
-//    public override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-//        if !sections[section].isHeaderVisible {return UIView()}
-//        let diffSection = sections[section]
-//
-//        var headerV = tableView.dequeueReusableHeaderFooterView(withIdentifier: diffSection.reuseID) as? DiffableP
-//
-//        headerV?.diffSection = sections[section]
-//        return headerV as? UIView
-//    }
-//    public override func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-//        return sections[section].isHeaderVisible ? 44 : 0.001
-//    }
+    public override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        //if !sections[section].isHeaderVisible {return UIView()}
+        let diffSection = sections[section]
+
+        var headerV = tableView.dequeueReusableHeaderFooterView(withIdentifier: diffSection.reuseID) as? DiffableCellOrSectionP
+
+        headerV?.diffableData = sections[section]
+        return headerV as? UIView
+    }
+    public override func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        return sections[section].height ?? 0.001
+    }
     public override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 
         let section = sections[indexPath.section]
