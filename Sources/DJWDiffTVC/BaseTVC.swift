@@ -6,61 +6,46 @@
 //
 
 import UIKit
-import SnapKit
+//import SnapKit
+import DeepDiff
 
 import DJWBindableNS
 import DJWUIBuilder
 
-// MARK: - Diff Cell
-public protocol DiffCellP {
-    var diffItem:DiffItem?{get set}
+// MARK: - Diff Cell + Section common data protocol
+public protocol DiffableCellOrSectionP {
+    var diffableData:DiffableDataP?{get set}
 }
-public class BaseCell: UITableViewCell, DiffCellP {
-    public var diffItem: DiffItem?{
-        didSet{
-            ///label.text =  diffItem?.diffData ?? "not set yet"
-        }
-    }
+
+// MARK: - Diff Cell
+open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
     
-    lazy var label:UILabel = UILabelBuilder(kind: .mBold, text: "Label")
-        .textColor(with: .gray)
-        .buildAndAdd(on: self.contentView)
+    open var diffableData:DiffableDataP?
     
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        label.snp.remakeConstraints { make in
-            make.edges.equalToSuperview()
-        }
+        setupUI()
+        setConstraints()
     }
+    
+    /// No need to call super
+    open func setupUI(){}
+    
+    /// No need to call super
+    open func setConstraints(){}
     
     required public init?(coder: NSCoder) {fatalError("init(coder:) has not been implemented")}
 }
 
 
 // MARK: - Diff section
-public protocol DiffHeaderP {
-    var diffSection:DiffSection?{get set}
-}
-open class BaseHeader: UITableViewHeaderFooterView, DiffHeaderP {
-    open var diffSection:DiffSection?
-//        {
-//        didSet{
-//            guard let diffData = diffSection?.diffData else {return}
-//
-//            label.text = diffData.getHashValue.description
-//        }
-//    }
+open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
     
-//    public lazy var label:UILabel = UILabelBuilder(kind: .mBold, text: "Header")
-//        .textColor(with: .black)
-//        .buildAndAdd(on: self.contentView)
+    open var diffableData: DiffableDataP?
     
-    
+ 
     public override init(reuseIdentifier: String?) {
         super.init(reuseIdentifier: reuseIdentifier)
-//        label.snp.remakeConstraints { make in
-//            make.edges.equalToSuperview()
-//        }
     }
     
     required public init?(coder: NSCoder) {fatalError("init(coder:) has not been implemented")}
@@ -72,7 +57,7 @@ open class BaseHeader: UITableViewHeaderFooterView, DiffHeaderP {
 public class BaseTVC: UITableViewController {
     
 
-    public var sections:[DiffSection] = []
+    public var sections:[DiffableDataP] = []
     
     override public init(style: UITableView.Style) {
         super.init(style: style)
@@ -91,11 +76,10 @@ public class BaseTVC: UITableViewController {
     
     ///Cell render
     public override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let diffableData = sections[indexPath.section].items[indexPath.item]
         
-        let diffItem = sections[indexPath.section].items[indexPath.item]
-        
-        if var cell = tableView.dequeueReusableCell(withIdentifier: diffItem.reuseID, for: indexPath) as? DiffCellP{
-            cell.diffItem = diffItem
+        if var cell = tableView.dequeueReusableCell(withIdentifier: diffableData.reuseID, for: indexPath) as? DiffableCellOrSectionP{
+            cell.diffableData = diffableData
             //cell.dashboardCellDelegate = self
             return cell as! UITableViewCell
         }
@@ -113,34 +97,34 @@ public class BaseTVC: UITableViewController {
         return sections[section].items.count
     }
     public override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return item(in: indexPath).height
+        return item(in: indexPath)?.height ?? 44
     }
-    public override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        if !sections[section].isHeaderVisible {return UIView()}
-        let diffSection = sections[section]
-        
-        var headerV = tableView.dequeueReusableHeaderFooterView(withIdentifier: diffSection.reuseID) as? DiffHeaderP
-            
-        headerV?.diffSection = sections[section]
-        return headerV as? UIView
-    }
-    public override func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        return sections[section].isHeaderVisible ? 44 : 0.001
-    }
+//    public override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+//        if !sections[section].isHeaderVisible {return UIView()}
+//        let diffSection = sections[section]
+//
+//        var headerV = tableView.dequeueReusableHeaderFooterView(withIdentifier: diffSection.reuseID) as? DiffableP
+//
+//        headerV?.diffSection = sections[section]
+//        return headerV as? UIView
+//    }
+//    public override func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+//        return sections[section].isHeaderVisible ? 44 : 0.001
+//    }
     public override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
         print("⚠️ Implementing section:\(section), item:\(item) \(#function) in \(description)")
     }
-    public override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
-        return item(in: indexPath).selectable ? indexPath : nil
-    }
+//    public override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
+//        return item(in: indexPath).selectable ? indexPath : nil
+//    }
     // MARK: - helper methods
-    private func item(in indexPath:IndexPath)->DiffItem{
+    private func item(in indexPath:IndexPath)->DiffableData?{
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
-        return item
+        return item as? DiffableData
     }
   
     

@@ -19,6 +19,21 @@ let package = Package(
         
     ],
     dependencies: [
+        
+        /// private local
+        .package(path: "../../DJWLibrary/DJWUIExtentions/"),
+        .package(path: "../../DJWLibrary/DJWVTExtensions/"),
+        .package(path: "../../DJWLibrary/DJWCommon/"),
+        .package(path: "../../DJWLibrary/DJWUIBuilder/"),
+        .package(path: "../../DJWLibrary/DJWBaseVC/"),
+        .package(path: "../../DJWLibrary/DJWBindableVar/"),
+        .package(path: "../../DJWLibrary/DJWCoordinator/"),
+        .package(path: "../../DJWLibrary/DJWKeyboardTools/"),
+        .package(path: "../../DJWLibrary/DJWFlexAlert/"),
+        .package(path: "../../DJWLibrary/DJWBuilderNS/"),
+        .package(path: "../../DJWLibrary/DJWHorizontalAutoComplete/"),
+        
+        
         ///public
         .package(url: "https://github.com/onmyway133/DeepDiff.git", .upToNextMajor(from: "2.3.0")),
         //.package(url: "https://github.com/SnapKit/SnapKit.git", from: "5.0.0"),
@@ -29,6 +44,21 @@ let package = Package(
         .target(
             name: "DJWDiffTVC",
             dependencies: [
+                
+                ///private
+                "DJWUIExtentions",
+                "DJWVTExtensions",
+                "DJWCommon",
+                "DJWUIBuilder",
+                "DJWBaseVC",
+                "DJWBindableVar",
+                "DJWCoordinator",
+                "DJWKeyboardTools",
+                "DJWFlexAlert",
+                "DJWBuilderNS",
+                "DJWHorizontalAutoComplete",
+                
+                ///public
                 "DeepDiff",
         ]),
         .testTarget(

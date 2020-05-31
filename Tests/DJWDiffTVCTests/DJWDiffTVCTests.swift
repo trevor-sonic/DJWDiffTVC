@@ -3,17 +3,7 @@ import DeepDiff
 @testable import DJWDiffTVC
 
 final class DJWDiffTVCTests: XCTestCase {
-//    func testExample() {
-//        // This is an example of a functional test case.
-//        // Use XCTAssert and related functions to verify your tests produce the correct
-//        // results.
-//        XCTAssertEqual(DJWDiffTVC().text, "Hello, World!")
-//    }
 
-//    static var allTests = [
-//        ("testExample", testExample),
-//    ]
-    
     
     func testDiffBasics(){
         let changes = diff(old: [1,2], new: [1,3])
@@ -25,11 +15,17 @@ final class DJWDiffTVCTests: XCTestCase {
     }
     
     func testDiffItem(){
-        let item1 = DiffItem(title: "ABC")
-        let item2 = DiffItem(title: "DEF")
+        let item1 = DiffableData()
+            item1.reuseID = "ABC"
         
-        let item3 = DiffItem(title: "123")
-        let item4 = DiffItem(title: "456")
+        let item2 = DiffableData()
+            item2.reuseID = "DEF"
+        
+        let item3 = DiffableData()
+            item3.reuseID = "123"
+        
+        let item4 = DiffableData()
+            item4.reuseID = "456"
         
         let itemsA = [item1, item2]
         let itemsB = [item3, item4]
