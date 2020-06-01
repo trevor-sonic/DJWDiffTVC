@@ -14,14 +14,14 @@ import DJWUIBuilder
 
 // MARK: - Diff Cell + Section common data protocol
 public protocol DiffableCellOrSectionP {
-    var diffableData:DiffableDataP?{get set}
+    var diffableData:DiffableData?{get set}
     var reuseID:String {get}
 }
 
 // MARK: - Diff Cell
 open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
     open var reuseID: String {return "BaseCell"}
-    open var diffableData:DiffableDataP?
+    open var diffableData:DiffableData?
     
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -43,7 +43,7 @@ open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
 open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
     
     open var reuseID: String {return "BaseHeader"}
-    open var diffableData: DiffableDataP?
+    open var diffableData: DiffableData?
     
  
     public override init(reuseIdentifier: String?) {
@@ -59,16 +59,26 @@ open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
 public class BaseTVC: UITableViewController {
     
 
-    public var sections:[DiffableDataP] = []
+    public var sections:[DiffableData] = []
     
-    public func update(sections:[DiffableDataP]){
+    public func update(sections:[DiffableData]){
         
         /// Value of protocol type 'DiffableDataP' cannot conform to 'DiffAware';
         /// only struct/enum/class types can conform to protocols
        
         let changes = diff(old: self.sections, new: sections)
         
+//        tableView.reload(changes: changes) {
+//            self.sections = sections
+//        }
         
+        tableView.reload(changes: changes, section: 0, updateData: {
+          self.sections = sections
+        })
+        
+        
+//        self.sections = sections
+//        tableView.reloadData()
     }
     
     

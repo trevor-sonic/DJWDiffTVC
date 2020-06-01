@@ -8,14 +8,14 @@
 import UIKit
 import DeepDiff
 
-public protocol DiffableDataP {
-    
-    var items:[DiffableDataP] {get set}
-    var reuseID:String   {get set}
-    var height:CGFloat?  {get set}
-    
-}
-public class DiffableData:DiffableDataP, DiffAware, Hashable{
+//public protocol DiffableDataP {
+//
+//    var items:[DiffableDataP] {get set}
+//    var reuseID:String   {get set}
+//    var height:CGFloat?  {get set}
+//
+//}
+open class DiffableData:DiffAware, Hashable{
     
     // MARK: - ID
     public typealias DiffId = String
@@ -23,11 +23,11 @@ public class DiffableData:DiffableDataP, DiffAware, Hashable{
     
     
     // MARK: - Data
-    public var items:[DiffableDataP] = []
+    public var items:[DiffableData] = []
     
     // MARK: - Config
-    public var reuseID = ""
-    public var height:CGFloat?
+    open var reuseID:String {return ""}
+    open var height:CGFloat? {return nil}
     
     // MARK: - init
     public init() {}
@@ -37,7 +37,7 @@ public class DiffableData:DiffableDataP, DiffAware, Hashable{
     public static func == (lhs: DiffableData, rhs: DiffableData) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }
-    public func hash(into hasher: inout Hasher) {
+    open func hash(into hasher: inout Hasher) {
          hasher.combine(diffId)
     }
 }
