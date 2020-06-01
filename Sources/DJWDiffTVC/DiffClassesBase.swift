@@ -15,7 +15,7 @@ import DeepDiff
 //    var height:CGFloat?  {get set}
 //
 //}
-open class DiffableData:DiffAware, Hashable{
+public struct DiffContainer:DiffAware, Hashable{
     
     // MARK: - ID
     public typealias DiffId = String
@@ -23,7 +23,7 @@ open class DiffableData:DiffAware, Hashable{
     
     
     // MARK: - Data
-    public var items:[DiffableData] = []
+    public var items:[DiffContainer] = []
     
     // MARK: - Config
     open var reuseID:String {return ""}
@@ -34,7 +34,7 @@ open class DiffableData:DiffAware, Hashable{
     
     
     // MARK: - Hasable
-    public static func == (lhs: DiffableData, rhs: DiffableData) -> Bool {
+    public static func == (lhs: DiffContainer, rhs: DiffContainer) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }
     open func hash(into hasher: inout Hasher) {

@@ -14,14 +14,14 @@ import DJWUIBuilder
 
 // MARK: - Diff Cell + Section common data protocol
 public protocol DiffableCellOrSectionP {
-    var diffableData:DiffableData?{get set}
+    var diffableData:DiffContainer?{get set}
     var reuseID:String {get}
 }
 
 // MARK: - Diff Cell
 open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
     open var reuseID: String {return "BaseCell"}
-    open var diffableData:DiffableData?
+    open var diffableData:DiffContainer?
     
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -43,7 +43,7 @@ open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
 open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
     
     open var reuseID: String {return "BaseHeader"}
-    open var diffableData: DiffableData?
+    open var diffableData: DiffContainer?
     
  
     public override init(reuseIdentifier: String?) {
@@ -59,9 +59,9 @@ open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
 public class BaseTVC: UITableViewController {
     
 
-    public var sections:[DiffableData] = []
+    public var sections:[DiffContainer] = []
     
-    public func update(sections:[DiffableData]){
+    public func update(sections:[DiffContainer]){
         
         /// Value of protocol type 'DiffableDataP' cannot conform to 'DiffAware';
         /// only struct/enum/class types can conform to protocols
@@ -144,10 +144,10 @@ public class BaseTVC: UITableViewController {
 //        return item(in: indexPath).selectable ? indexPath : nil
 //    }
     // MARK: - helper methods
-    private func item(in indexPath:IndexPath)->DiffableData?{
+    private func item(in indexPath:IndexPath)->DiffContainer?{
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
-        return item as? DiffableData
+        return item as? DiffContainer
     }
   
     
