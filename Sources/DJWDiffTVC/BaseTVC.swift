@@ -63,7 +63,10 @@ public class BaseTVC: UITableViewController {
     
     public func update(sections:[DiffableDataP]){
         
-        ///let changes = diff(old: self.sections, new: sections)
+        /// Value of protocol type 'DiffableDataP' cannot conform to 'DiffAware';
+        /// only struct/enum/class types can conform to protocols
+       
+        let changes = diff(old: self.sections, new: sections)
         
         
     }

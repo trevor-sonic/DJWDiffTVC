@@ -14,10 +14,6 @@ public protocol DiffableDataP {
     var reuseID:String   {get set}
     var height:CGFloat?  {get set}
     
-    
- typealias DiffId = String
-    var diffId: DiffId { get }
-//    static func compareContent(_ a: Self, _ b: Self) -> Bool
 }
 public class DiffableData:DiffableDataP, DiffAware, Hashable{
     
