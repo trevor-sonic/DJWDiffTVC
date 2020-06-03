@@ -14,14 +14,13 @@ import DJWUIBuilder
 
 // MARK: - Diff Cell + Section common data protocol
 public protocol DiffableCellOrSectionP {
-    var diffableData:DiffContainer?{get set}
-    var reuseID:String {get}
+    var diffContainer:DiffContainer?{get set}
 }
 
 // MARK: - Diff Cell
 open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
-    open var reuseID: String {return "BaseCell"}
-    open var diffableData:DiffContainer?
+    open var reuseID: String = "BaseCell"
+    open var diffContainer:DiffContainer?
     
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -42,15 +41,23 @@ open class BaseCell: UITableViewCell, DiffableCellOrSectionP {
 // MARK: - Diff section
 open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
     
-    open var reuseID: String {return "BaseHeader"}
-    open var diffableData: DiffContainer?
+    open var reuseID: String = "BaseHeader"
+    open var diffContainer: DiffContainer?
     
  
     public override init(reuseIdentifier: String?) {
         super.init(reuseIdentifier: reuseIdentifier)
+        setupUI()
+        setConstraints()
     }
     
     required public init?(coder: NSCoder) {fatalError("init(coder:) has not been implemented")}
+    
+    /// No need to call super
+    open func setupUI(){}
+    
+    /// No need to call super
+    open func setConstraints(){}
 }
 
 
@@ -62,19 +69,57 @@ public class BaseTVC: UITableViewController {
     public var sections:[DiffContainer] = []
     
     public func update(sections:[DiffContainer]){
-        
-        /// Value of protocol type 'DiffableDataP' cannot conform to 'DiffAware';
-        /// only struct/enum/class types can conform to protocols
-       
+ 
         let changes = diff(old: self.sections, new: sections)
+
+        print("\nchanges: \(String(describing: changes.map{$0}))")
         
-//        tableView.reload(changes: changes) {
-//            self.sections = sections
+        
+        changes.forEach { change in
+            change.replace.map { container in
+                let sectionIndex = container.index
+                
+                let changes = diff(old: self.sections[sectionIndex].items, new: sections[sectionIndex].items)
+                
+                //print("\nchanges: \(String(describing: changes.map{$0}))")
+                
+                tableView.reload(changes: changes, section: sectionIndex, updateData: {
+                    self.sections[sectionIndex].items = sections[sectionIndex].items
+                })
+                
+                
+            }
+        }
+        
+        let filtred:[Change<DiffContainer>] = changes.compactMap { change in
+            if change.replace?.oldItem != nil {return nil}
+            else
+            {return change}
+        }
+            
+        self.sections = sections
+        tableView.reloadSection(changes: filtred) { b in
+           
+        }
+        
+        
+        
+        
+        
+        
+        
+
+//
+////            change.insert.map { container in
+////                let sectionIndex = container.index
+////                tableView.reloadSection(changes: changes) { _ in
+////                    self.sections = sections
+////                }
+////            }
 //        }
         
-        tableView.reload(changes: changes, section: 0, updateData: {
-          self.sections = sections
-        })
+        //print(filtred)
+        
         
         
 //        self.sections = sections
@@ -99,10 +144,10 @@ public class BaseTVC: UITableViewController {
     
     ///Cell render
     public override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let diffableData = sections[indexPath.section].items[indexPath.item]
+        let diffContainer = sections[indexPath.section].items[indexPath.item]
         
-        if var cell = tableView.dequeueReusableCell(withIdentifier: diffableData.reuseID, for: indexPath) as? DiffableCellOrSectionP{
-            cell.diffableData = diffableData
+        if var cell = tableView.dequeueReusableCell(withIdentifier: diffContainer.reuseID, for: indexPath) as? DiffableCellOrSectionP{
+            cell.diffContainer = diffContainer
             //cell.dashboardCellDelegate = self
             return cell as! UITableViewCell
         }
@@ -128,7 +173,7 @@ public class BaseTVC: UITableViewController {
 
         var headerV = tableView.dequeueReusableHeaderFooterView(withIdentifier: diffSection.reuseID) as? DiffableCellOrSectionP
 
-        headerV?.diffableData = sections[section]
+        headerV?.diffContainer = sections[section]
         return headerV as? UIView
     }
     public override func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {

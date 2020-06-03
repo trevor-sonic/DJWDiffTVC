@@ -9,7 +9,7 @@ import UIKit
 import DeepDiff
 
 
-public protocol DiffData:Hashable {
+public protocol DiffDataP {
     var getHashValue:Int {get}
 }
 
@@ -24,22 +24,25 @@ public struct DiffContainer:DiffAware, Hashable{
     
     
     // MARK: - Data
-    public var diffData:DiffData?
+    public var diffData:DiffDataP?
     public var items:[DiffContainer] = []
     
     // MARK: - Config
-    public var reuseID:String {return ""}
-    public var height:CGFloat? {return nil}
+    public var reuseID:String = ""
+    public var height:CGFloat? = 44
     
     // MARK: - init
-    public init(diffData:DiffData? = nil) {
+    public init(diffData:DiffDataP? = nil, reuseID:String = "") {
         self.diffData = diffData
+        self.reuseID = reuseID
     }
     
     
     // MARK: - Hasable
     public static func == (lhs: DiffContainer, rhs: DiffContainer) -> Bool {
-        return lhs.hashValue == rhs.hashValue
+        return
+            lhs.diffData?.getHashValue == rhs.diffData?.getHashValue &&
+            lhs.items == rhs.items
     }
     
     public func hash(into hasher: inout Hasher) {
