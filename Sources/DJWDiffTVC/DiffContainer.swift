@@ -9,9 +9,7 @@ import UIKit
 import DeepDiff
 
 
-public protocol DiffDataP {
-    var getHashValue:Int {get}
-}
+
 
 
 

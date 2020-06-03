@@ -29,10 +29,8 @@ public enum TVCHeaderList{
     var type:UITableViewHeaderFooterView.Type{
         switch self {
         case .peopleSection: return PeopleSection.self
-
         }
     }
-    
 }
 public enum TVCCellList{
     case peopleCell
@@ -187,7 +185,7 @@ open class ExampleVC: UIViewController {
         tvc = BaseTVC(style: .plain)
         guard let tvc = tvc else {return}
         
-        _ = Build(tvc: tvc)
+        _ = UITableViewControllerBuilder(tvc: tvc)
             .addTVC(on: self)
             .addV(on: view)
             .snapOnSuperView(inset: 24)
@@ -462,59 +460,8 @@ open class ExampleVC: UIViewController {
         
     }
 }
-/// Builder styler
-open class Build {
-    
-    public let tvc:UITableViewController
-    
-    public init(tvc:UITableViewController? = nil){
-        if let tvc = tvc {
-            self.tvc = tvc
-        }else{
-            self.tvc = UITableViewController()
-        }
-    }
-    
-    public func addTVC(on:UIViewController)->Self{
-        on.addChild(tvc)
-        tvc.didMove(toParent: on)
-        return self
-    }
-    /// Add tableView on view
-    public func addV(on:UIView)->Self{
-        on.addSubview(tvc.tableView)
-        return self
-    }
-    
-    public func snapOnSuperView(inset:CGFloat = 0)->Self{
-        tvc.tableView.snp.remakeConstraints { make in
-            make.edges.equalToSuperview().inset(inset)
-        }
-        return self
-    }
-    
-    public func register(cell:UITableViewCell.Type, with cellID:String)->Self{
-        tvc.tableView.register(cell, forCellReuseIdentifier: cellID)
-        return self
-        
-    }
-    
-    public func register(headerFooter:UITableViewHeaderFooterView.Type, with cellID:String)->Self{
-        tvc.tableView.register(headerFooter, forHeaderFooterViewReuseIdentifier: cellID)
-        return self
-        
-    }
-    
-    public func bgColor(_ color:UIColor)->Self{
-        tvc.tableView.backgroundColor = color
-        return self
-        
-    }
-    public func build()->UITableViewController{
-        return tvc
-    }
-}
-extension Build{
+
+extension UITableViewControllerBuilder{
     /// header
     public func register(header:TVCHeaderList)->Self{
         tvc.tableView.register(header.type, forHeaderFooterViewReuseIdentifier: header.reuseID)
