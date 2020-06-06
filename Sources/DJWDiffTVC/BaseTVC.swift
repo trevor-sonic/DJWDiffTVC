@@ -12,13 +12,20 @@ import DeepDiff
 import DJWBindableNS
 import DJWUIBuilder
 
-
+public protocol BaseTVCDelegate:class{
+    func didSelect(section:DiffContainer, item:DiffContainer, indexPath:IndexPath)
+    func willSelect(section:DiffContainer, item:DiffContainer, indexPath:IndexPath)
+    
+    func inCellAction(cellOrSection: DiffableCellOrSectionP, senderUI: UIView, senderType: Any?, event: UIControl.Event, indexPath:IndexPath?)
+}
 
 
 // MARK: - TVC
 public class BaseTVC: UITableViewController {
     
 
+    public weak var baseTVCDelegate:BaseTVCDelegate?
+    
     public var sections:[DiffContainer] = []
     
     public func update(sections:[DiffContainer]){
@@ -67,8 +74,13 @@ public class BaseTVC: UITableViewController {
         tableView.delegate = self
         tableView.separatorStyle = .none
 
-        tableView.register(BaseCell.self, forCellReuseIdentifier: BaseCell().reuseID)
-        tableView.register(BaseHeader.self, forHeaderFooterViewReuseIdentifier: BaseHeader().reuseID)
+        tableView.register(BaseDiffCell.self, forCellReuseIdentifier: BaseDiffCell().reuseID)
+        tableView.register(BaseDiffHeader.self, forHeaderFooterViewReuseIdentifier: BaseDiffHeader().reuseID)
+        
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.sectionHeaderHeight = UITableView.automaticDimension
+        
+        //tableView.estimatedRowHeight = 55.0
     }
     
     
@@ -78,7 +90,7 @@ public class BaseTVC: UITableViewController {
         
         if var cell = tableView.dequeueReusableCell(withIdentifier: diffContainer.reuseID, for: indexPath) as? DiffableCellOrSectionP{
             cell.diffContainer = diffContainer
-            //cell.dashboardCellDelegate = self
+            cell.diffCellOrSectionDelegate = self
             return cell as! UITableViewCell
         }
         
@@ -95,7 +107,9 @@ public class BaseTVC: UITableViewController {
         return sections[section].items.count
     }
     public override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return item(in: indexPath)?.height ?? 44
+        
+        let auto = tableView.rowHeight
+        return item(in: indexPath)?.height ?? auto//44
     }
     public override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         //if !sections[section].isHeaderVisible {return UIView()}
@@ -107,23 +121,55 @@ public class BaseTVC: UITableViewController {
         return headerV as? UIView
     }
     public override func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        return sections[section].height ?? 0.001
+        //return sections[section].height ?? 0.001
+        let auto = tableView.rowHeight
+        return sections[section].height ?? auto
     }
     public override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
-        print("⚠️ Implementing section:\(section), item:\(item) \(#function) in \(description)")
+        //print("⚠️ Implementing section:\(section), item:\(item) \(#function) in \(description)")
+        baseTVCDelegate?.didSelect(section: section, item: item, indexPath: indexPath)
     }
-//    public override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
-//        return item(in: indexPath).selectable ? indexPath : nil
-//    }
+    public override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
+        let section = sections[indexPath.section]
+        let item =  section.items[indexPath.item]
+        //print("⚠️ Implementing section:\(section), item:\(item) \(#function) in \(description)")
+        baseTVCDelegate?.willSelect(section: section, item: item, indexPath: indexPath)
+        
+        return item.isSelectable ? indexPath : nil
+    }
+    
     // MARK: - helper methods
     private func item(in indexPath:IndexPath)->DiffContainer?{
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
-        return item as? DiffContainer
+        return item
     }
   
     
+}
+
+extension BaseTVC:DiffCellOrSectionDelegate{
+    public func action(cellOrSection: DiffableCellOrSectionP, senderUI: UIView, senderType: Any?, event: UIControl.Event) {
+//        print("""
+//        ******************
+//        ⚠️ Implement:
+//        cellOrSection: \(cellOrSection)
+//        senderUI:\(senderUI)
+//        event:\(event)
+//        diffContainer:\(cellOrSection.diffContainer)
+//        \(#function) in \(description)")
+//        ******************
+//
+//        """)
+        var indexPath:IndexPath?
+        if let cell = cellOrSection as? UITableViewCell,
+            let ip:IndexPath = tableView.indexPath(for: cell) {
+            indexPath = ip
+        }
+        
+        baseTVCDelegate?.inCellAction(cellOrSection: cellOrSection, senderUI: senderUI, senderType: senderType, event: event, indexPath: indexPath)
+    }
 }

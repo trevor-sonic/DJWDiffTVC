@@ -8,6 +8,8 @@
 import UIKit
 import DJWUIBuilder
 
+
+/// Minimal setup with base classes
 open class Example2VC:UIViewController{
     
     var tvc:BaseTVC?
@@ -17,6 +19,7 @@ open class Example2VC:UIViewController{
         setupTVC()
         setData()
         
+        // update data after 3 secs.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             self.updateData()
         }
@@ -31,11 +34,6 @@ open class Example2VC:UIViewController{
             .addV(on: view)
             .snapOnSuperView(inset: 24)
             
-        
-        tvc.tableView.snp.remakeConstraints { make in
-            make.top.left.right.equalToSuperview()
-            make.bottom.equalToSuperview().offset(-80)
-        }
     }
     
     func setData(){
@@ -43,10 +41,10 @@ open class Example2VC:UIViewController{
         let d1 = BaseDiffData(title: "Item 1")
         let d2 = BaseDiffData(title: "Item 2")
         
-        var section1 = DiffContainer(diffData: s1, reuseID: BaseHeader().reuseID )
+        var section1 = DiffContainer(diffData: s1, reuseID: BaseDiffHeader().reuseID )
         section1.items = [
-            DiffContainer(diffData: d1, reuseID: BaseCell().reuseID),
-            DiffContainer(diffData: d2, reuseID: BaseCell().reuseID)
+            DiffContainer(diffData: d1, reuseID: BaseDiffCell().reuseID),
+            DiffContainer(diffData: d2, reuseID: BaseDiffCell().reuseID)
         ]
         
         

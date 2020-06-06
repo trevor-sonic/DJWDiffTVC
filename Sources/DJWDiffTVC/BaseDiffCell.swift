@@ -9,7 +9,9 @@ import UIKit
 
 // MARK: - Diff Cell
 open class BaseDiffCell: UITableViewCell, DiffableCellOrSectionP {
-    open var reuseID: String = "BaseCell"
+    public weak var diffCellOrSectionDelegate: DiffCellOrSectionDelegate?
+
+    open var reuseID: String = "BaseDiffCell"
     open var diffContainer:DiffContainer?{
         didSet{
             guard let data = diffContainer?.diffData as? BaseDiffData else {return}

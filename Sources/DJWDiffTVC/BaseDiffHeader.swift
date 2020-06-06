@@ -8,9 +8,11 @@
 import UIKit
 
 // MARK: - Diff section
-open class BaseHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
+open class BaseDiffHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
+    public weak var diffCellOrSectionDelegate: DiffCellOrSectionDelegate?
     
-    open var reuseID: String = "BaseHeader"
+    
+    open var reuseID: String = "BaseDiffHeader"
     open var diffContainer:DiffContainer?{
         didSet{
             guard let data = diffContainer?.diffData as? BaseDiffData else {return}

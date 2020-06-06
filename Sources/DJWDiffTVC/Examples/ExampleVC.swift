@@ -8,8 +8,6 @@
 
 import UIKit
 import DeepDiff
-import DJWDiffTVC
-import SnapKit
 
 import DJWBuilderNS
 import DJWUIBuilder
@@ -95,7 +93,7 @@ struct HeaderData:DiffDataP, Hashable{
 }
 
 // MARK: - Cell/Header
-public class PeopleSection:BaseHeader{
+public class PeopleSection:BaseDiffHeader{
 
     public override func setupUI() {
         reuseID = TVCHeaderList.peopleSection.reuseID//"PeopleSection"
@@ -109,6 +107,8 @@ public class PeopleSection:BaseHeader{
 }
 public class PeopleCell: UITableViewCell, DiffableCellOrSectionP {
      
+    public weak var diffCellOrSectionDelegate: DiffCellOrSectionDelegate?
+    
     // MARK: - ID
     public var reuseID:String = TVCCellList.peopleCell.reuseID//"PeopleCell"
     
@@ -176,7 +176,7 @@ open class ExampleVC: UIViewController {
         super.viewDidLoad()
         
         setupTVC()
-        segment.description
+        let _ = segment.description
         dataSetInit()
         
     }
@@ -189,12 +189,8 @@ open class ExampleVC: UIViewController {
             .addTVC(on: self)
             .addV(on: view)
             .snapOnSuperView(inset: 24)
-            //.bgColor(.green)
             .register(cell: .peopleCell)
             .register(header: .peopleSection)
-//            .register(cell: BaseCell.self, with: "BaseCell")
-//            .register(cell: PeopleCell.self, with: PeopleCell().reuseID)
-//            .register(headerFooter: PeopleSection.self, with: "PeopleSection")
             
         
         
@@ -245,7 +241,7 @@ open class ExampleVC: UIViewController {
     func dataSet1(){
         
         //data
-        guard var tvc = tvc else {return}
+        guard let tvc = tvc else {return}
         var sections = tvc.sections
 
 
@@ -430,7 +426,6 @@ open class ExampleVC: UIViewController {
         
         tvc.update(sections: sections)
     }
-    
     
     func dataSet9(){
         
