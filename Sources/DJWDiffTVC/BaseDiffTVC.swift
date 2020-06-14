@@ -12,27 +12,31 @@ import DeepDiff
 import DJWBindableNS
 import DJWUIBuilder
 
-public protocol BaseTVCDelegate:class{
-    func didSelect(section:DiffContainer, item:DiffContainer, indexPath:IndexPath)
-    func willSelect(section:DiffContainer, item:DiffContainer, indexPath:IndexPath)
-    
-    func inCellAction(cellOrSection: DiffableCellOrSectionP, senderUI: UIView, senderType: Any?, event: UIControl.Event, indexPath:IndexPath?)
-}
-
 
 // MARK: - TVC
-public class BaseTVC: UITableViewController {
-    
+open class BaseDiffTVC: UITableViewController {
 
-    public weak var baseTVCDelegate:BaseTVCDelegate?
+    // MARK: - VM
+    public var viewModel:BaseDiffTVMP?{ didSet{ bindVM() } }
     
+    // MARK: - Bind
+    func bindVM(){
+        guard let viewModel = viewModel else {return}
+        
+        viewModel.sections.bindAndSet { value in
+            self.update(sections: value)
+        }
+    }
+    
+    // local data for view
     public var sections:[DiffContainer] = []
     
-    public func update(sections:[DiffContainer]){
+    // compare old and new sections
+    open func update(sections:[DiffContainer]){
  
         let changes = diff(old: self.sections, new: sections)
 
-        print("\nchanges: \(String(describing: changes.map{$0}))")
+        //print("\nchanges: \(String(describing: changes.map{$0}))")
         
         
         changes.forEach { change in
@@ -85,7 +89,7 @@ public class BaseTVC: UITableViewController {
     
     
     ///Cell render
-    public override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    open override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let diffContainer = sections[indexPath.section].items[indexPath.item]
         
         if var cell = tableView.dequeueReusableCell(withIdentifier: diffContainer.reuseID, for: indexPath) as? DiffableCellOrSectionP{
@@ -129,14 +133,30 @@ public class BaseTVC: UITableViewController {
 
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
-        //print("⚠️ Implementing section:\(section), item:\(item) \(#function) in \(description)")
-        baseTVCDelegate?.didSelect(section: section, item: item, indexPath: indexPath)
+        var justSection = section
+        justSection.items.removeAll()
+        
+        //baseTVCDelegate?.didSelect(section: justSection, item: item, indexPath: indexPath)
+        
+        viewModel?.baseTVMDelegate?.didSelect(
+            section: justSection,
+            item: item,
+            indexPath: indexPath)
+        
+        
+//        let arg = (justSection,item,indexPath)
+//
+//        viewModel?.didSelect(arg)
+        
     }
     public override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
         //print("⚠️ Implementing section:\(section), item:\(item) \(#function) in \(description)")
-        baseTVCDelegate?.willSelect(section: section, item: item, indexPath: indexPath)
+        var justSection = section
+        justSection.items.removeAll()
+        
+            viewModel?.baseTVMDelegate?.willSelect(section: justSection, item: item, indexPath: indexPath)
         
         return item.isSelectable ? indexPath : nil
     }
@@ -151,7 +171,7 @@ public class BaseTVC: UITableViewController {
     
 }
 
-extension BaseTVC:DiffCellOrSectionDelegate{
+extension BaseDiffTVC:DiffCellOrSectionDelegate{
     public func action(cellOrSection: DiffableCellOrSectionP, senderUI: UIView, senderType: Any?, event: UIControl.Event) {
 //        print("""
 //        ******************
@@ -170,6 +190,6 @@ extension BaseTVC:DiffCellOrSectionDelegate{
             indexPath = ip
         }
         
-        baseTVCDelegate?.inCellAction(cellOrSection: cellOrSection, senderUI: senderUI, senderType: senderType, event: event, indexPath: indexPath)
+        viewModel?.baseTVMDelegate?.inCellAction(cellOrSection: cellOrSection, senderUI: senderUI, senderType: senderType, event: event, indexPath: indexPath)
     }
 }

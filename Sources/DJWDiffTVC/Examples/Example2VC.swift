@@ -12,7 +12,8 @@ import DJWUIBuilder
 /// Minimal setup with base classes
 open class Example2VC:UIViewController{
     
-    var tvc:BaseTVC?
+    var tvc:BaseDiffTVC?
+    var tvm:BaseDiffTVM?
     
     open override func viewDidLoad() {
         super.viewDidLoad()
@@ -23,17 +24,36 @@ open class Example2VC:UIViewController{
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             self.updateData()
         }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+            self.updateData2()
+        }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+            //guard var data = ((self.tvm?.sections.value[0].items[0].diffData) as? BaseDiffData) else {return}
+            
+            self.tvm?.sections.value[0].items[1].diffData = BaseDiffData(title: "NICE!")
+            
+        }
     }
     
     func setupTVC(){
-        tvc = BaseTVC(style: .plain)
+        tvc = BaseDiffTVC(style: .plain)
+        tvm = BaseDiffTVM()
+        
+        
         guard let tvc = tvc else {return}
+        
+        tvm?.baseTVMDelegate = self
         
         _ = UITableViewControllerBuilder(tvc: tvc)
             .addTVC(on: self)
             .addV(on: view)
             .snapOnSuperView(inset: 24)
-            
+        
+        tvc.viewModel = tvm
+        
+        
     }
     
     func setData(){
@@ -48,16 +68,74 @@ open class Example2VC:UIViewController{
         ]
         
         
-        tvc?.sections = [section1]
+        tvm?.sections.value = [section1]
     }
     func updateData(){
-        guard let sections  = tvc?.sections,
-        var section = sections.first
+        guard let sections  = tvm?.sections.value,
+            var section = sections.first
             else {return}
         
         let item = section.items.remove(at: 0)
         section.items.append(item)
         
-        tvc?.update(sections: [section,section])
+        tvm?.sections.value = [section,section]
+    }
+    func updateData2(){
+        
+        
+        //        item.diffData = d
+        //        sections[0].items[0].diffData = item
+        
+        tvm?.sections.value[0].items[0].diffData = BaseDiffData(title: "Rename")
+        
+        //tvm?.sections.value = [section,section]
+    }
+}
+extension Example2VC:BaseDiffTVMDelegate{
+    
+    public func didSelect(section: DiffContainer, item: DiffContainer, indexPath: IndexPath) {
+        
+        print("""
+            ******************
+            ⚠️ Implement didSelect:
+            section: \(section)
+            item:\(item)
+            indexPath:\(indexPath)
+            
+            \(#function) in \(description)")
+            ******************
+            
+            """)
+        
+        
+    }
+    
+    public func willSelect(section: DiffContainer, item: DiffContainer, indexPath: IndexPath) {
+//        print("""
+//            ******************
+//            ⚠️ Implement willSelect:
+//            section: \(section)
+//            item:\(item)
+//            indexPath:\(indexPath)
+//            
+//            \(#function) in \(description)")
+//            ******************
+//            
+//            """)
+    }
+    
+    public func inCellAction(cellOrSection: DiffableCellOrSectionP, senderUI: UIView, senderType: Any?, event: UIControl.Event, indexPath: IndexPath?){
+        print("""
+            ******************
+            ⚠️ Implement inCellAction:
+            cellOrSection: \(cellOrSection)
+            senderUI:\(senderUI)
+            senderType: \(senderType)
+            event:\(event)
+            diffContainer:\(cellOrSection.diffContainer)
+            indexPath: \(indexPath)
+            \(#function) in \(description)")
+            ******************
+            """)
     }
 }

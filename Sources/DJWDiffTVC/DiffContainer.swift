@@ -40,7 +40,7 @@ public struct DiffContainer:DiffAware, Hashable{
     // MARK: - Hasable
     public static func == (lhs: DiffContainer, rhs: DiffContainer) -> Bool {
         return
-            lhs.diffData?.getHashValue == rhs.diffData?.getHashValue &&
+        lhs.diffData == rhs.diffData &&
             lhs.items == rhs.items
     }
     

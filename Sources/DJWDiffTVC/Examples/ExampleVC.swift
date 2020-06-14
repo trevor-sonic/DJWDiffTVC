@@ -158,7 +158,9 @@ public class PeopleCell: UITableViewCell, DiffableCellOrSectionP {
 
 open class ExampleVC: UIViewController {
     
-    var tvc:BaseTVC?
+    var tvc:BaseDiffTVC?
+    var tvm:BaseDiffTVM?
+    
     lazy var segment:UISegmentedControl = {
         let s = UISegmentedControl(items: ["A", "B", "C", "D", "E", "F", "G", "H", "I"])
         view.addSubview(s)
@@ -182,8 +184,13 @@ open class ExampleVC: UIViewController {
     }
     
     func setupTVC(){
-        tvc = BaseTVC(style: .plain)
+        tvc = BaseDiffTVC(style: .plain)
+        tvm = BaseDiffTVM()
+        
+        
         guard let tvc = tvc else {return}
+        
+        tvc.viewModel = tvm
         
         _ = UITableViewControllerBuilder(tvc: tvc)
             .addTVC(on: self)
@@ -235,14 +242,14 @@ open class ExampleVC: UIViewController {
         
         
         
-        tvc?.sections = [section1, section2]
+        tvm?.sections.value = [section1, section2]
     }
     
     func dataSet1(){
         
         //data
-        guard let tvc = tvc else {return}
-        var sections = tvc.sections
+        guard let tvm = tvm else {return}
+        var sections = tvm.sections.value
 
 
         var p1 = (sections[0].items[0].diffData as? PeopleData)
@@ -259,16 +266,16 @@ open class ExampleVC: UIViewController {
             DiffContainer(diffData:
                 PeopleData(name: "Jean", age: 55), reuseID: PeopleCell().reuseID), at: 1 )
         
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
         
     }
     
     func dataSet2(){
         
         //data
-        guard let tvc = tvc else {return}
+        guard let tvm = tvm else {return}
 
-        var sections = tvc.sections
+        var sections = tvm.sections.value
 
         if var d1 = sections[0].items[0].diffData as? PeopleData{
             d1.age = 88
@@ -279,15 +286,15 @@ open class ExampleVC: UIViewController {
         
         sections[1].items.append(DiffContainer(diffData: PeopleData(name: "Puppy", age: 7), reuseID: "PeopleCell"))
   
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
         
     }
     
     func dataSet3(){
         
         //data
-        guard let tvc = tvc else {return}
-        var sections = tvc.sections
+        guard let tvm = tvm else {return}
+        var sections = tvm.sections.value
 
 
         let d1 = PeopleData(name: "Nobody", age: 28)
@@ -304,26 +311,26 @@ open class ExampleVC: UIViewController {
         aSection.items.append(DiffContainer(diffData: d2, reuseID: PeopleCell().reuseID))
         sections.append(aSection)
         
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
         
     }
    
     func dataSet4(){
-        guard let tvc = tvc else {return}
-        var sections = tvc.sections
+        guard let tvm = tvm else {return}
+        var sections = tvm.sections.value
         
         let item = sections[0].items.remove(at: 1)
 
         sections[0].items.insert(item, at: 0)
         
         
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
     }
     
     func dataSet5(){
         //data
-        guard let tvc = tvc else {return}
-        var sections = tvc.sections
+        guard let tvm = tvm else {return}
+        var sections = tvm.sections.value
 
 
         
@@ -333,7 +340,7 @@ open class ExampleVC: UIViewController {
         let aSection = DiffContainer(diffData: s, reuseID: PeopleSection().reuseID)
         sections.append(aSection)
         
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
     }
     
     func dataSet6(){
@@ -366,7 +373,7 @@ open class ExampleVC: UIViewController {
         
         
         
-        tvc?.update(sections: [section1, section2])
+        tvm?.sections.value = [section1, section2]
     }
     
     func dataSet7(){
@@ -381,8 +388,8 @@ open class ExampleVC: UIViewController {
         let d3 = PeopleData(name: "Billy", age: 66)
         
         // containers
-        guard let tvc = tvc else {return}
-        var sections = tvc.sections
+        guard let tvm = tvm else {return}
+        var sections = tvm.sections.value
         
         
         
@@ -395,7 +402,7 @@ open class ExampleVC: UIViewController {
         sections[1].items[0].diffData = d3
         sections[1].items[1].diffData = d4
         
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
     }
     
     func dataSet8(){
@@ -410,8 +417,8 @@ open class ExampleVC: UIViewController {
 //        let d3 = PeopleData(name: "Billy", age: 66)
         
         // containers
-        guard let tvc = tvc else {return}
-        var sections = tvc.sections
+        guard let tvm = tvm else {return}
+        var sections = tvm.sections.value
         
         
         
@@ -424,17 +431,17 @@ open class ExampleVC: UIViewController {
 //        sections[1].items[0].diffData = d3
 //        sections[1].items[1].diffData = d4
         
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
     }
     
     func dataSet9(){
         
-        guard let tvc = tvc else {return}
-        var sections = tvc.sections
+        guard let tvm = tvm else {return}
+        var sections = tvm.sections.value
         
         sections.remove(at: 0)
         
-        tvc.update(sections: sections)
+        tvm.sections.value = sections
     }
     
     @objc func dataChange(){

@@ -7,14 +7,14 @@
 
 import Foundation
 
-public struct BaseDiffData:DiffDataP, Hashable{
+public struct BaseDiffData:DiffDataP, Hashable, Equatable{
     
     // MARK: - data
-    var title:String = ""
+    public var title:String = ""
 
     
     // MARK: - init
-    init(title:String) {
+    public init(title:String) {
         self.title = title
     }
     
