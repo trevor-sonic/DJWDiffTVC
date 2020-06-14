@@ -134,7 +134,7 @@ open class FruitCell: BaseTVCell, DiffableCellOrSectionP {
 }
 
 // MARK: - Diff Data for OptionsCell
-struct FruitData:DiffDataP, Hashable{
+struct FruitData:Hashable{
     enum Fruit:Int{
         case apple, orange, kiwi
         
@@ -156,7 +156,6 @@ struct FruitData:DiffDataP, Hashable{
     }
     
     // MARK: - compare
-    var getHashValue: Int {return hashValue}
     public static func == (lhs: FruitData, rhs: FruitData) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }
@@ -168,7 +167,9 @@ struct FruitData:DiffDataP, Hashable{
 /// Minimal setup with base classes
 open class Example3VC:UIViewController{
     
-    var tvc:BaseTVC?
+    var tvc:BaseDiffTVC?
+    var tvm:BaseDiffTVM?
+    
     
     open override func viewDidLoad() {
         super.viewDidLoad()
@@ -178,8 +179,10 @@ open class Example3VC:UIViewController{
     }
     
     func setupTVC(){
-        tvc = BaseTVC(style: .plain)
-        tvc?.baseTVCDelegate = self
+        tvc = BaseDiffTVC(style: .plain)
+        tvm = BaseDiffTVM()
+        tvc?.viewModel = tvm
+        tvm?.baseTVMDelegate = self
         
         guard let tvc = tvc else {return}
         
@@ -210,20 +213,20 @@ open class Example3VC:UIViewController{
         let s2 = BaseDiffData(title: "Basket Section")
         let section2 = DiffContainer(diffData: s2, reuseID: BaseDiffHeader().reuseID )
         
-        tvc?.sections = [section1, section2]
+        tvm?.sections.value = [section1, section2]
     }
     func updateData(){
-        guard let sections  = tvc?.sections,
-        var section = sections.first
+        guard let sections  = tvm?.sections,
+            var section = sections.value.first
             else {return}
         
         let item = section.items.remove(at: 0)
         section.items.append(item)
         
-        tvc?.update(sections: [section,section])
+        tvm?.sections.value = [section,section]
     }
 }
-extension Example3VC:BaseTVCDelegate{
+extension Example3VC:BaseDiffTVMDelegate{
     public func didSelect(section: DiffContainer, item: DiffContainer, indexPath: IndexPath) {
 
         print("""
@@ -272,16 +275,19 @@ extension Example3VC:BaseTVCDelegate{
         
         guard
             let tvc = tvc,
+            let tvm = tvm,
             let ip = indexPath
             else {return}
         
         // change tvc section data with segment action
         if let _ = senderUI as? UISegmentedControl {
-            var fruitData = tvc.sections[ip.section].items[ip.item].diffData as? FruitData
+            var fruitData = tvm.sections.value[ip.section].items[ip.item].diffData as? FruitData
             let newData = cellOrSection.diffContainer?.diffData as? FruitData
             fruitData = newData
             
-            tvc.sections[ip.section].items[ip.item].diffData = fruitData
+            //tvc.sections[ip.section].items[ip.item].diffData = fruitData
+            
+            tvm.sections.value[ip.section].items[ip.item].diffData = fruitData
         }
         
         // add with buy button
@@ -289,26 +295,27 @@ extension Example3VC:BaseTVCDelegate{
             buttonType == .buy,
             let newItem = cellOrSection.diffContainer{
             
-            var sections = tvc.sections
+            var sections = tvm.sections
             
             //add data in basket
-            sections[1].items.append(newItem)
+            sections.value[1].items.append(newItem)
             
-            tvc.update(sections: sections)
-            
+            //tvc.update(sections: sections)
+            tvm.sections.value = sections.value
         }
         
         // remove
         if let buttonType = senderType as? FruitCell.ButtonType,
             buttonType == .like{
             
-            var sections = tvc.sections
+            var sections = tvm.sections
             //let newData = newItem.diffData as? FruitData
             
             //add data in basket
-            sections[ip.section].items.remove(at: ip.item)
+            sections.value[ip.section].items.remove(at: ip.item)
             
-            tvc.update(sections: sections)
+//            tvc.update(sections: sections)
+            tvm.sections.value = sections.value
             
         }
         

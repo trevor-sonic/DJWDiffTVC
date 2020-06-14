@@ -7,19 +7,18 @@
 
 import Foundation
 
-public struct BaseDiffData:DiffDataP, Hashable{
+public struct BaseDiffData:Hashable{
     
     // MARK: - data
-    var title:String = ""
+    public var title:String = ""
 
     
     // MARK: - init
-    init(title:String) {
+    public init(title:String) {
         self.title = title
     }
     
     // MARK: - compare
-    public var getHashValue: Int {return hashValue}
     public static func == (lhs: BaseDiffData, rhs: BaseDiffData) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }

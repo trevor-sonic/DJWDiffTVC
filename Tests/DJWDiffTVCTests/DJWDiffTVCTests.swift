@@ -15,23 +15,23 @@ final class DJWDiffTVCTests: XCTestCase {
     }
     
     func testDiffItem(){
-        let item1 = DiffableData()
-            item1.reuseID = "ABC"
-        
-        let item2 = DiffableData()
-            item2.reuseID = "DEF"
-        
-        let item3 = DiffableData()
-            item3.reuseID = "123"
-        
-        let item4 = DiffableData()
-            item4.reuseID = "456"
-        
-        let itemsA = [item1, item2]
-        let itemsB = [item3, item4]
-        
-        let changes = diff(old: itemsA, new: itemsB)
-        
-        print("changes: \(changes)")
+//        let item1 = DiffDataP()
+//            item1.reuseID = "ABC"
+//        
+//        let item2 = DiffDataP()
+//            item2.reuseID = "DEF"
+//        
+//        let item3 = DiffDataP()
+//            item3.reuseID = "123"
+//        
+//        let item4 = DiffDataP()
+//            item4.reuseID = "456"
+//        
+//        let itemsA = [item1, item2]
+//        let itemsB = [item3, item4]
+//        
+//        let changes = diff(old: itemsA, new: itemsB)
+//        
+//        print("changes: \(changes)")
     }
 }
