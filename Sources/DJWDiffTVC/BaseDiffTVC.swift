@@ -13,12 +13,8 @@ import DJWBindableNS
 import DJWUIBuilder
 
 
-
-
 // MARK: - TVC
-
 open class BaseDiffTVC: UITableViewController {
-
 
     // MARK: - VM
     public var viewModel:BaseDiffTVMP?{ didSet{ bindVM() } }
@@ -70,7 +66,6 @@ open class BaseDiffTVC: UITableViewController {
 
     }
     
-
     
     override public init(style: UITableView.Style) {
         super.init(style: style)
@@ -120,7 +115,6 @@ open class BaseDiffTVC: UITableViewController {
         let auto = tableView.rowHeight
         return item(in: indexPath)?.height ?? auto//44
     }
-
     public override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         //if !sections[section].isHeaderVisible {return UIView()}
         let diffSection = sections[section]
@@ -135,7 +129,6 @@ open class BaseDiffTVC: UITableViewController {
         let auto = tableView.rowHeight
         return sections[section].height ?? auto
     }
-
     public override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 
         let section = sections[indexPath.section]
@@ -169,9 +162,7 @@ open class BaseDiffTVC: UITableViewController {
     }
     
     // MARK: - helper methods
-
     private func item(in indexPath:IndexPath)->DiffContainer?{
-
         let section = sections[indexPath.section]
         let item =  section.items[indexPath.item]
         return item
