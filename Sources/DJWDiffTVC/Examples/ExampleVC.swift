@@ -49,7 +49,7 @@ public enum TVCCellList{
 }
 
 // MARK: - Data types
-struct PeopleData:DiffDataP, Hashable{
+struct PeopleData: Hashable{
     
     // MARK: - data
     var name:String = ""
@@ -62,7 +62,6 @@ struct PeopleData:DiffDataP, Hashable{
     }
     
     // MARK: - compare
-    var getHashValue: Int {return hashValue}
     public static func == (lhs: PeopleData, rhs: PeopleData) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }
@@ -71,7 +70,7 @@ struct PeopleData:DiffDataP, Hashable{
         hasher.combine(age)
     }
 }
-struct HeaderData:DiffDataP, Hashable{
+struct HeaderData: Hashable{
     
     // MARK: - data
     var title:String
@@ -82,7 +81,6 @@ struct HeaderData:DiffDataP, Hashable{
     }
     
     // MARK: - compare
-    var getHashValue: Int {return hashValue}
     public static func == (lhs: HeaderData, rhs: HeaderData) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }

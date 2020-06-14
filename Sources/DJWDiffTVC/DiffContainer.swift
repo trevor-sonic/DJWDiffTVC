@@ -22,7 +22,7 @@ public struct DiffContainer:DiffAware, Hashable{
     
     
     // MARK: - Data
-    public var diffData:DiffDataP?
+    public var diffData:AnyHashable?
     public var items:[DiffContainer] = []
     
     // MARK: - Config
@@ -31,7 +31,7 @@ public struct DiffContainer:DiffAware, Hashable{
     public var isSelectable:Bool = true
     
     // MARK: - init
-    public init(diffData:DiffDataP? = nil, reuseID:String = "") {
+    public init(diffData:AnyHashable? = nil, reuseID:String = "") {
         self.diffData = diffData
         self.reuseID = reuseID
     }
@@ -40,11 +40,11 @@ public struct DiffContainer:DiffAware, Hashable{
     // MARK: - Hasable
     public static func == (lhs: DiffContainer, rhs: DiffContainer) -> Bool {
         return
-        lhs.diffData == rhs.diffData &&
+            lhs.diffData == rhs.diffData &&
             lhs.items == rhs.items
     }
     
     public func hash(into hasher: inout Hasher) {
-         hasher.combine(diffData?.getHashValue)
+         hasher.combine(diffData)
     }
 }

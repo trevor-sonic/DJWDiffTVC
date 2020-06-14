@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct BaseDiffData:DiffDataP, Hashable, Equatable{
+public struct BaseDiffData:Hashable{
     
     // MARK: - data
     public var title:String = ""
@@ -19,7 +19,6 @@ public struct BaseDiffData:DiffDataP, Hashable, Equatable{
     }
     
     // MARK: - compare
-    public var getHashValue: Int {return hashValue}
     public static func == (lhs: BaseDiffData, rhs: BaseDiffData) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }

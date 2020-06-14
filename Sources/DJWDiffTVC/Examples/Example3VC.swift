@@ -134,7 +134,7 @@ open class FruitCell: BaseTVCell, DiffableCellOrSectionP {
 }
 
 // MARK: - Diff Data for OptionsCell
-struct FruitData:DiffDataP, Hashable{
+struct FruitData:Hashable{
     enum Fruit:Int{
         case apple, orange, kiwi
         
@@ -156,7 +156,6 @@ struct FruitData:DiffDataP, Hashable{
     }
     
     // MARK: - compare
-    var getHashValue: Int {return hashValue}
     public static func == (lhs: FruitData, rhs: FruitData) -> Bool {
         return lhs.hashValue == rhs.hashValue
     }
