@@ -26,7 +26,27 @@ open class BaseDiffCell: UITableViewCell, DiffableCellOrSectionP {
     }
     
     /// No need to call super
-    open func setupUI(){}
+    open func setupUI(){
+        let v = UIView()
+        
+        
+        
+        if #available(iOS 13.0, *) {
+            textLabel?.textColor = UIColor.label
+            backgroundColor = .systemGray4
+            v.backgroundColor = .systemGray2
+        } else {
+            textLabel?.textColor = .darkGray
+            backgroundColor = .white
+            v.backgroundColor = .darkGray
+        }
+        
+        
+        contentView.backgroundColor = .clear
+        
+        
+        selectedBackgroundView = v
+    }
     
     /// No need to call super
     open func setConstraints(){}

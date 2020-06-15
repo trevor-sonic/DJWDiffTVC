@@ -11,21 +11,27 @@ import DeepDiff
 
 import DJWBindableNS
 import DJWUIBuilder
-
+import DJWBaseVC
 
 // MARK: - TVC
-open class BaseDiffTVC: UITableViewController {
+open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
 
     // MARK: - VM
     public var viewModel:BaseDiffTVMP?{ didSet{ bindVM() } }
-    
+    open func getViewModel()->BaseDiffTVMP?{
+        return viewModel
+    }
     // MARK: - Bind
-    func bindVM(){
-        guard let viewModel = viewModel else {return}
+    open func bindVM(){
+        guard let viewModel = getViewModel() else {return}
         
-        viewModel.sections.bindAndSet { value in
-            self.update(sections: value)
+        viewModel.sections.bindAndSet { [weak self] value in
+            self?.update(sections: value)
         }
+        
+        viewModel.selectedItem.bindAndSet({ [weak self] ip in
+            self?.tableView.selectRow(at: ip, animated: false, scrollPosition: UITableView.ScrollPosition.none)
+        })
     }
     
     // local data for view
@@ -64,14 +70,10 @@ open class BaseDiffTVC: UITableViewController {
         self.sections = sections
         tableView.reloadSection(changes: filtred) { _ in }
 
+        guard let ip = getViewModel()?.selectedItem.value else {return}
+        tableView.selectRow(at: ip, animated: false, scrollPosition: UITableView.ScrollPosition.none)
     }
-    
-    
-    override public init(style: UITableView.Style) {
-        super.init(style: style)
-    }
-    required public init?(coder: NSCoder) {fatalError("init(coder:) has not been implemented")}
-    
+     
     public override func viewDidLoad() {
         super.viewDidLoad()
     
@@ -85,6 +87,15 @@ open class BaseDiffTVC: UITableViewController {
         tableView.sectionHeaderHeight = UITableView.automaticDimension
         
         //tableView.estimatedRowHeight = 55.0
+        
+        if #available(iOS 13.0, *) {
+            
+            tableView.backgroundView?.backgroundColor = .systemGray3
+            
+        } else {
+            tableView.backgroundView?.backgroundColor = .white
+            
+        }
     }
     
     
@@ -138,7 +149,7 @@ open class BaseDiffTVC: UITableViewController {
         
         //baseTVCDelegate?.didSelect(section: justSection, item: item, indexPath: indexPath)
         
-        viewModel?.baseTVMDelegate?.didSelect(
+        getViewModel()?.didSelect(
             section: justSection,
             item: item,
             indexPath: indexPath)
@@ -156,9 +167,12 @@ open class BaseDiffTVC: UITableViewController {
         var justSection = section
         justSection.items.removeAll()
         
-            viewModel?.baseTVMDelegate?.willSelect(section: justSection, item: item, indexPath: indexPath)
         
-        return item.isSelectable ? indexPath : nil
+        
+        getViewModel()?.willSelect(section: justSection, item: item, indexPath: indexPath)
+        
+        
+        return nil//item.isSelectable ? indexPath : nil
     }
     
     // MARK: - helper methods
@@ -168,28 +182,25 @@ open class BaseDiffTVC: UITableViewController {
         return item
     }
   
-    
+    public func action(cellOrSection: DiffableCellOrSectionP, senderUI: UIView, senderType: Any?, event: UIControl.Event) {
+    //        print("""
+    //        ******************
+    //        ⚠️ Implement:
+    //        cellOrSection: \(cellOrSection)
+    //        senderUI:\(senderUI)
+    //        event:\(event)
+    //        diffContainer:\(cellOrSection.diffContainer)
+    //        \(#function) in \(description)")
+    //        ******************
+    //
+    //        """)
+            var indexPath:IndexPath?
+            if let cell = cellOrSection as? UITableViewCell,
+                let ip:IndexPath = tableView.indexPath(for: cell) {
+                indexPath = ip
+            }
+            
+            getViewModel()?.inCellAction(cellOrSection: cellOrSection, senderUI: senderUI, senderType: senderType, event: event, indexPath: indexPath)
+        }
 }
 
-extension BaseDiffTVC:DiffCellOrSectionDelegate{
-    public func action(cellOrSection: DiffableCellOrSectionP, senderUI: UIView, senderType: Any?, event: UIControl.Event) {
-//        print("""
-//        ******************
-//        ⚠️ Implement:
-//        cellOrSection: \(cellOrSection)
-//        senderUI:\(senderUI)
-//        event:\(event)
-//        diffContainer:\(cellOrSection.diffContainer)
-//        \(#function) in \(description)")
-//        ******************
-//
-//        """)
-        var indexPath:IndexPath?
-        if let cell = cellOrSection as? UITableViewCell,
-            let ip:IndexPath = tableView.indexPath(for: cell) {
-            indexPath = ip
-        }
-        
-        viewModel?.baseTVMDelegate?.inCellAction(cellOrSection: cellOrSection, senderUI: senderUI, senderType: senderType, event: event, indexPath: indexPath)
-    }
-}

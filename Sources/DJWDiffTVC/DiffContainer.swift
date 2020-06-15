@@ -31,9 +31,14 @@ public struct DiffContainer:DiffAware, Hashable{
     public var isSelectable:Bool = true
     
     // MARK: - init
-    public init(diffData:AnyHashable? = nil, reuseID:String = "") {
+    public init(
+        diffData:AnyHashable? = nil,
+        reuseID:String = "",
+        height: CGFloat? = nil) {
+        
         self.diffData = diffData
         self.reuseID = reuseID
+        self.height = height
     }
     
     

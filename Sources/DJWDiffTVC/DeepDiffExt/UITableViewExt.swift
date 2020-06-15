@@ -34,7 +34,11 @@ public extension UITableView {
                 completion?(finished)
             })
         } else {
-            fatalError("Implement for iOS10 ")// Fallback on earlier versions
+            
+            self.beginUpdates()
+            internalBatchUpdates(changesWithIndexSet: changesWithIndexSet)
+            completion?(true)
+            self.endUpdates()
         }
         
         reloadSections(changesWithIndexSet.replaces, with: .automatic)
