@@ -40,7 +40,7 @@ open class Example2VC:UIViewController{
     func setupTVC(){
         tvc = BaseDiffTVC(style: .plain)
         tvm = BaseDiffTVM()
-        
+        //tvm?.canSwipeToDelete = true
         
         guard let tvc = tvc else {return}
         
@@ -92,6 +92,10 @@ open class Example2VC:UIViewController{
     }
 }
 extension Example2VC:BaseDiffTVMDelegate{
+    public func didDelete(item: DiffContainer, indexPath: IndexPath) {
+        //
+    }
+    
     
     public func didSelect(section: DiffContainer, item: DiffContainer, indexPath: IndexPath) {
         

@@ -25,6 +25,8 @@ open class BaseDiffCell: UITableViewCell, DiffableCellOrSectionP {
         setConstraints()
     }
     
+    
+
     /// No need to call super
     open func setupUI(){
         let v = UIView()

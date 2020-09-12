@@ -19,20 +19,19 @@ let package = Package(
         
     ],
     dependencies: [
-        
         /// private local
-        .package(path: "../../DJWLibrary/DJWUIExtentions/"),
-        .package(path: "../../DJWLibrary/DJWVTExtensions/"),
-        .package(path: "../../DJWLibrary/DJWCommon/"),
-        .package(path: "../../DJWLibrary/DJWUIBuilder/"),
-        .package(path: "../../DJWLibrary/DJWBaseVC/"),
-        .package(path: "../../DJWLibrary/DJWBindableVar/"),
-        .package(path: "../../DJWLibrary/DJWCoordinator/"),
-        .package(path: "../../DJWLibrary/DJWKeyboardTools/"),
-        .package(path: "../../DJWLibrary/DJWFlexAlert/"),
-        .package(path: "../../DJWLibrary/DJWBuilderNS/"),
-        .package(path: "../../DJWLibrary/DJWHorizontalAutoComplete/"),
-        
+        .package(url: "https://gitlab.com/trevorsonic/DJWUIExtensions.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWVTExtensions.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWCommon.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWUIBuilder.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWBaseVC.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWBindableVar.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWCoordinator.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWKeyboardTools.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWFlexAlert.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWBuilderNS.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWHorizontalAutoComplete.git", from: "1.0.0"),
+        .package(url: "https://gitlab.com/trevorsonic/DJWLibrary/DJWKnobUI.git", from: "1.0.0"),
         
         ///public
         .package(url: "https://github.com/onmyway133/DeepDiff.git", .upToNextMajor(from: "2.3.0")),
@@ -46,7 +45,7 @@ let package = Package(
             dependencies: [
                 
                 ///private
-                "DJWUIExtentions",
+                "DJWUIExtensions",
                 "DJWVTExtensions",
                 "DJWCommon",
                 "DJWUIBuilder",
@@ -57,6 +56,7 @@ let package = Package(
                 "DJWFlexAlert",
                 "DJWBuilderNS",
                 "DJWHorizontalAutoComplete",
+                "DJWKnobUI",
                 
                 ///public
                 "DeepDiff",

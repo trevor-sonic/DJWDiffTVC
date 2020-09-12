@@ -31,14 +31,7 @@ open class BaseDiffHeader: UITableViewHeaderFooterView, DiffableCellOrSectionP {
     
     /// No need to call super
     open func setupUI(){
-        if #available(iOS 13.0, *) {
-            textLabel?.textColor = UIColor.label
-            backgroundColor = .systemGray3
-            
-        } else {
-            backgroundColor = .white
-            
-        }
+        
     }
     
     /// No need to call super

@@ -227,6 +227,10 @@ open class Example3VC:UIViewController{
     }
 }
 extension Example3VC:BaseDiffTVMDelegate{
+    public func didDelete(item: DiffContainer, indexPath: IndexPath) {
+        //
+    }
+    
     public func didSelect(section: DiffContainer, item: DiffContainer, indexPath: IndexPath) {
 
         print("""

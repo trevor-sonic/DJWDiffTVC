@@ -26,11 +26,15 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
         guard let viewModel = getViewModel() else {return}
         
         viewModel.sections.bindAndSet { [weak self] value in
-            self?.update(sections: value)
+            DispatchQueue.main.async {
+                self?.update(sections: value)
+            }
         }
         
         viewModel.selectedItem.bindAndSet({ [weak self] ip in
-            self?.tableView.selectRow(at: ip, animated: false, scrollPosition: UITableView.ScrollPosition.none)
+            DispatchQueue.main.async {
+                self?.tableView.selectRow(at: ip, animated: false, scrollPosition: .none)
+            }
         })
     }
     
@@ -51,11 +55,26 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
                 
                 let changes = diff(old: self.sections[sectionIndex].items, new: sections[sectionIndex].items)
                 
-                //print("\nchanges: \(String(describing: changes.map{$0}))")
-                
-                tableView.reload(changes: changes, section: sectionIndex, updateData: {
+                // customized update (fade) animation
+                tableView.reload(
+                    changes: changes,
+                    section: sectionIndex,
+                    insertionAnimation: .fade,
+                    deletionAnimation: .fade,
+                    replacementAnimation: .fade,
+                    updateData: {
+                    
                     self.sections[sectionIndex].items = sections[sectionIndex].items
+                        
+                }, completion: { (_) in
+                    //
                 })
+                
+                    
+                    // short but update needs fade animation
+//                tableView.reload(changes: changes, section: sectionIndex, updateData: {
+//                    self.sections[sectionIndex].items = sections[sectionIndex].items
+//                })
                 
                 
             }
@@ -66,10 +85,18 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
             else
             {return change}
         }
-            
-        self.sections = sections
-        tableView.reloadSection(changes: filtred) { _ in }
-
+        
+        if self.sections.count == 0 {
+            self.sections = sections
+            tableView.reloadData()
+        }else{
+            self.sections = sections
+            tableView.reloadSection(changes: filtred) { _ in }
+            reselectItem()
+        }
+        
+    }
+    func reselectItem(){
         guard let ip = getViewModel()?.selectedItem.value else {return}
         tableView.selectRow(at: ip, animated: false, scrollPosition: UITableView.ScrollPosition.none)
     }
@@ -84,20 +111,25 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
         tableView.register(BaseDiffHeader.self, forHeaderFooterViewReuseIdentifier: BaseDiffHeader().reuseID)
         
         tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = UITableView.automaticDimension
+        
         tableView.sectionHeaderHeight = UITableView.automaticDimension
+        tableView.estimatedSectionHeaderHeight = UITableView.automaticDimension
         
-        //tableView.estimatedRowHeight = 55.0
+        tableView.backgroundColor = .clear
+        tableView.backgroundView?.backgroundColor = .clear
+
         
-        if #available(iOS 13.0, *) {
-            
-            tableView.backgroundView?.backgroundColor = .systemGray3
-            
-        } else {
-            tableView.backgroundView?.backgroundColor = .white
-            
-        }
+//        setEditing(true, animated: true)
     }
-    
+    open override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        tableView.reloadData()
+    }
+    open override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        reselectItem()
+    }
     
     ///Cell render
     open override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -106,13 +138,20 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
         if var cell = tableView.dequeueReusableCell(withIdentifier: diffContainer.reuseID, for: indexPath) as? DiffableCellOrSectionP{
             cell.diffContainer = diffContainer
             cell.diffCellOrSectionDelegate = self
+            //(cell as! UITableViewCell).showsReorderControl = false
+            
+            //(cell as! UITableViewCell).accessoryType = .disclosureIndicator
+            
+            //(cell as! UITableViewCell).isEditing = false
+                //self.tableView(tableView, canMoveRowAtIndexPath: indexPath)
+            
             return cell as! UITableViewCell
         }
         
         fatalError("Unknown cell!")
     }
     
-    
+   
 
     public override func numberOfSections(in tableView: UITableView) -> Int {
         return sections.count
@@ -122,8 +161,7 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
         return sections[section].items.count
     }
     public override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        
-        let auto = tableView.rowHeight
+        let auto = UITableView.automaticDimension //tableView.rowHeight
         return item(in: indexPath)?.height ?? auto//44
     }
     public override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
@@ -133,6 +171,8 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
         var headerV = tableView.dequeueReusableHeaderFooterView(withIdentifier: diffSection.reuseID) as? DiffableCellOrSectionP
 
         headerV?.diffContainer = sections[section]
+        
+        headerV?.diffCellOrSectionDelegate = self
         return headerV as? UIView
     }
     public override func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
@@ -202,5 +242,50 @@ open class BaseDiffTVC: BaseTVC, DiffCellOrSectionDelegate {
             
             getViewModel()?.inCellAction(cellOrSection: cellOrSection, senderUI: senderUI, senderType: senderType, event: event, indexPath: indexPath)
         }
+    
+    // MARK: -  swipe to delete allow swiping
+    open override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        
+        
+        if editingStyle == .delete {
+            (getViewModel() as? BaseDiffTVM)?.delete(at:indexPath)
+        }
+        
+    }
+    
+    
+    // MARK: - Move / Reorder
+    public override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
+        
+        return true
+        
+//        if isEditing{
+//            
+//        return (getViewModel() as? BaseDiffTVM)?.canReorder ?? false
+//        }else{
+//        return (getViewModel() as? BaseDiffTVM)?.canSwipeToDelete ?? false
+//        }
+        
+    }
+    open override func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
+        if isEditing{
+            return .none
+        }else{
+            return .delete
+        }
+        
+    }
+    open override func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
+        return false
+    }
+    open override func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
+        
+        
+        return (getViewModel() as? BaseDiffTVM)?.canReorder ?? false
+    }
+    open override func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
+        print("⚠️ Implement \(sourceIndexPath) \(#function) in \(description)")
+    }
+    
 }
 
