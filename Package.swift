@@ -31,7 +31,7 @@ let package = Package(
         .package(url: "https://gitlab.com/trevorsonic/DJWFlexAlert.git", from: "1.0.0"),
         .package(url: "https://gitlab.com/trevorsonic/DJWBuilderNS.git", from: "1.0.0"),
         .package(url: "https://gitlab.com/trevorsonic/DJWHorizontalAutoComplete.git", from: "1.0.0"),
-        .package(url: "https://gitlab.com/trevorsonic/DJWLibrary/DJWKnobUI.git", from: "1.0.0"),
+        //.package(url: "https://gitlab.com/trevorsonic/DJWKnobUI.git", from: "1.0.0"),
         
         ///public
         .package(url: "https://github.com/onmyway133/DeepDiff.git", .upToNextMajor(from: "2.3.0")),
@@ -56,7 +56,7 @@ let package = Package(
                 "DJWFlexAlert",
                 "DJWBuilderNS",
                 "DJWHorizontalAutoComplete",
-                "DJWKnobUI",
+                //"DJWKnobUI",
                 
                 ///public
                 "DeepDiff",
