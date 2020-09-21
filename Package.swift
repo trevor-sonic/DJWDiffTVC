@@ -34,6 +34,10 @@ let package = Package(
  
         ///public
         .package(url: "https://github.com/onmyway133/DeepDiff.git", .upToNextMajor(from: "2.3.0")),
+        
+        //.package(url: "https://github.com/ra1028/DifferenceKit.git", .upToNextMajor(from: "1.1.5")),
+        
+        
         //.package(url: "https://github.com/SnapKit/SnapKit.git", from: "5.0.0"),
     ],
     targets: [
@@ -59,6 +63,7 @@ let package = Package(
                 
                 ///public
                 "DeepDiff",
+               // "DifferenceKit",
         ]),
         .testTarget(
             name: "DJWDiffTVCTests",
