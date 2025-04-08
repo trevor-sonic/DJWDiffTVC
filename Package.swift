@@ -25,7 +25,7 @@ let package = Package(
         .package(url: "https://github.com/trevor-sonic/DJWCommon.git", from: "1.0.0"),
         .package(url: "https://github.com/trevor-sonic/DJWUIBuilder.git", from: "1.0.0"),
         .package(url: "https://github.com/trevor-sonic/DJWBaseVC.git", from: "1.0.0"),
-        .package(url: "https://github.com/trevor-sonic/DJWBindableVar.git", from: "1.0.0"),
+        .package(url: "https://github.com/trevor-sonic/DJWBindableVar.git", from: "1.1.0"),
         .package(url: "https://github.com/trevor-sonic/DJWCoordinator.git", from: "1.0.0"),
         .package(url: "https://github.com/trevor-sonic/DJWKeyboardTools.git", from: "1.0.0"),
         .package(url: "https://github.com/trevor-sonic/DJWFlexAlert.git", from: "1.0.0"),
