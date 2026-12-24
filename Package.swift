@@ -30,7 +30,7 @@ let package = Package(
         .package(url: "https://github.com/trevor-sonic/DJWKeyboardTools.git", from: "1.0.0"),
         .package(url: "https://github.com/trevor-sonic/DJWFlexAlert.git", from: "1.0.0"),
         .package(url: "https://github.com/trevor-sonic/DJWBuilderNS.git", from: "1.0.0"),
-        .package(url: "https://gitlab.com/trevorsonic/DJWHorizontalAutoComplete.git", from: "1.0.0"),
+        .package(url: "https://github.com/trevor-sonic/DJWHorizontalAutoComplete.git", from: "1.0.0"),
  
         ///public
         .package(url: "https://github.com/onmyway133/DeepDiff.git", .upToNextMajor(from: "2.3.0")),
