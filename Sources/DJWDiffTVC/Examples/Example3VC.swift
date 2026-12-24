@@ -53,7 +53,7 @@ open class FruitCell: BaseTVCell, DiffableCellOrSectionP {
         return s
     }()
     
-        lazy var buyButton: DBindable.Button = Builder.BButton(title: ButtonType.buy.title)
+        lazy var buyButton: DBindable.Button = DJWBuilder.BButton(title: ButtonType.buy.title)
         .bgColor(.lightGray)
         .textColor(with: .white)
         .tint(.white)
@@ -62,7 +62,7 @@ open class FruitCell: BaseTVCell, DiffableCellOrSectionP {
         })
         .buildAndAdd(on: contentView)
     
-        lazy var likeButton: DBindable.Button = Builder.BButton(title: ButtonType.like.title)
+        lazy var likeButton: DBindable.Button = DJWBuilder.BButton(title: ButtonType.like.title)
     .bgColor(.yellow)
     .textColor(with: .white)
     .tint(.white)
